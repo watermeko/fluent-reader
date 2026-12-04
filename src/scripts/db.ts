@@ -2,10 +2,10 @@ import lf from "lovefield"
 import { drizzle } from "drizzle-orm/sqlite-proxy"
 import { inArray, sql } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
-import { sourcesTable, itemsTable } from "../db/schema"
+import { sourcesTable, itemsTable, aiRecordsTable } from "../db/schema"
 import { getValidDate } from "./date"
 
-export { itemsTable, sourcesTable } from "../db/schema"
+export { itemsTable, sourcesTable, aiRecordsTable } from "../db/schema"
 
 export function itemsInSources(sids: number[]) {
     // Keep ordinary selections index-friendly and bound large selections to one
@@ -29,7 +29,7 @@ export const database = drizzle(
         const results = await globalThis.db.batch(queries)
         return results.map(rows => ({ rows: rows as unknown[][] }))
     },
-    { schema: { sourcesTable, itemsTable } }
+    { schema: { sourcesTable, itemsTable, aiRecordsTable } }
 )
 
 const sdbSchema = lf.schema.create("sourcesDB", 3)

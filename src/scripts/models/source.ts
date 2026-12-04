@@ -1,7 +1,7 @@
 import { SourceGroup } from "../../schema-types"
 import intl from "react-intl-universal"
-import { eq, and, or, isNull, max, count } from "drizzle-orm"
-import { database, sourcesTable, itemsTable, init } from "../db"
+import { eq, and, or, isNull, max, count, inArray } from "drizzle-orm"
+import { database, sourcesTable, itemsTable, aiRecordsTable, init } from "../db"
 import { findValidDate } from "../date"
 import {
     fetchFavicon,
@@ -459,6 +459,17 @@ export function deleteSource(
             await dispatch(
                 updateRulesForTarget({ type: "source", sid: source.sid }, [])
             )
+            await database
+                .delete(aiRecordsTable)
+                .where(
+                    inArray(
+                        aiRecordsTable.itemId,
+                        database
+                            .select({ id: itemsTable._id })
+                            .from(itemsTable)
+                            .where(eq(itemsTable.source, source.sid))
+                    )
+                )
             await database
                 .delete(itemsTable)
                 .where(eq(itemsTable.source, source.sid))

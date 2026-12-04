@@ -29,8 +29,72 @@ export const enum ViewType {
 
 export const ARTICLE_OVERLAY_MIN_WIDTH = 860
 export const LIST_VIEW_MIN_WIDTH = 350
+export const AI_PANEL_MIN_WIDTH = 280
+export const AI_PANEL_MAX_WIDTH = 640
 // Preserve the article space at the existing 992px minimum window width.
 export const LIST_ARTICLE_MIN_WIDTH = 992 - LIST_VIEW_MIN_WIDTH
+
+export const enum AIRecordKind {
+    Summary,
+    ArticleTranslation,
+    SelectionTranslation,
+    Ask,
+}
+
+export interface AIConfig {
+    baseURL: string
+    apiKey: string
+    model: string
+}
+
+export interface AIViewConfig {
+    baseURL: string
+    model: string
+    hasKey: boolean
+}
+
+export interface AIRecord {
+    id?: number
+    itemId: number
+    kind: AIRecordKind
+    selection?: string
+    question?: string
+    content: string
+    model: string
+    createdAt: Date
+}
+
+export interface AIChatMessage {
+    role: "system" | "user" | "assistant"
+    content: string
+}
+
+export interface AIChatRequest {
+    requestId: string
+    messages: AIChatMessage[]
+}
+
+export interface AIChatChunk {
+    requestId: string
+    delta: string
+}
+
+export interface AIChatDone {
+    requestId: string
+    content: string
+}
+
+export interface AIChatError {
+    requestId: string
+    message: string
+    aborted?: boolean
+}
+
+export interface AIConnectionTestResult {
+    ok: boolean
+    status?: number
+    message: string
+}
 
 export const enum ViewConfigs {
     ShowCover = 1 << 0,
@@ -135,4 +199,6 @@ export type SchemaTypes = {
     menuUnreadSourcesOnly: boolean
     sourceRules: StoredRules
     dbVersion: string
+    aiConfig: AIConfig
+    aiPanelWidth: number
 }

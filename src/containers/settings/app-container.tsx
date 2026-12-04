@@ -4,8 +4,8 @@ import {
     saveSettings,
     setupAutoFetch,
 } from "../../scripts/models/app"
-import { database, itemsTable } from "../../scripts/db"
-import { lt, sql } from "drizzle-orm"
+import { database, itemsTable, aiRecordsTable } from "../../scripts/db"
+import { inArray, lt, sql } from "drizzle-orm"
 import AppTab from "../../components/settings/app"
 import { importAll } from "../../scripts/settings"
 import { updateUnreadCounts } from "../../scripts/models/source"
@@ -24,6 +24,17 @@ const mapDispatchToProps = (dispatch: AppDispatch) => ({
         dispatch(saveSettings())
         let date = new Date()
         date.setTime(date.getTime() - days * 86400000)
+        await database
+            .delete(aiRecordsTable)
+            .where(
+                inArray(
+                    aiRecordsTable.itemId,
+                    database
+                        .select({ id: itemsTable._id })
+                        .from(itemsTable)
+                        .where(lt(itemsTable.date, date))
+                )
+            )
         await database.delete(itemsTable).where(lt(itemsTable.date, date))
         // DELETE leaves reusable pages allocated; explicit cleanup should release them.
         await database.run(sql`VACUUM`)

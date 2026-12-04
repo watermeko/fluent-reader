@@ -18,6 +18,7 @@ import { CUSTOM_STYLE_HOOKS, createAppTheme } from "./utils/theme"
 import { CustomStyleHooksProvider_unstable as CustomStyleHooksProvider } from "@fluentui/react-shared-contexts"
 import { getFontFamilyForLocale } from "../scripts/settings"
 import { useArticleOverlayOpen } from "./utils/hooks/useArticleOverlayOpen"
+import { AIGateway } from "./ai/ai-gateway"
 
 const useClasses = makeStyles({
     root: {
@@ -88,6 +89,7 @@ const Root: React.FC = () => {
                             <Menu />
                             <Settings />
                             <ContextMenu />
+                            <AIGateway />
                         </div>
                     </CustomStyleHooksProvider>
                 </FluentProvider>

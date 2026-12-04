@@ -7,7 +7,7 @@ import * as path from "node:path"
 import type Store from "electron-store"
 import type { SchemaTypes, StoredRules } from "../schema-types"
 import { ThemeSettings } from "../schema-types"
-import { sourcesTable, itemsTable } from "../db/schema"
+import { sourcesTable, itemsTable, aiRecordsTable } from "../db/schema"
 import * as schema from "../db/schema"
 import { WindowManager } from "./window"
 import performUpdate from "./update-scripts"
@@ -44,9 +44,10 @@ async function handleExportAll() {
     try {
         const sources = db.select().from(sourcesTable).all()
         const items = db.select().from(itemsTable).all()
+        const aiRecords = db.select().from(aiRecordsTable).all()
         const output = {
             ...storeRef.store,
-            sqlite: { sources, items },
+            sqlite: { sources, items, aiRecords },
         }
         fs.writeFileSync(result.filePath, JSON.stringify(output))
     } catch (err) {
@@ -88,9 +89,11 @@ async function handleImportAll(texts: RestoreDialogTexts): Promise<boolean> {
 
     type InsertSource = typeof sourcesTable.$inferInsert
     type InsertItem = typeof itemsTable.$inferInsert
+    type InsertAIRecord = typeof aiRecordsTable.$inferInsert
 
     let typedSources: InsertSource[] = []
     let typedItems: InsertItem[] = []
+    let typedAIRecords: InsertAIRecord[] = []
     let storedRules: StoredRules = {}
     const restoreDate = new Date()
 
@@ -105,6 +108,18 @@ async function handleImportAll(texts: RestoreDialogTexts): Promise<boolean> {
         fetchFrequency: (s.fetchFrequency as number) || 0,
         textDir: (s.textDir as number) || 0,
         hidden: Boolean(s.hidden),
+    })
+
+    const mapAIRecord = (r: Record<string, unknown>): InsertAIRecord => ({
+        itemId: r.itemId as number,
+        kind: (r.kind as number) || 0,
+        selection:
+            typeof r.selection === "string" && r.selection ? r.selection : null,
+        question:
+            typeof r.question === "string" && r.question ? r.question : null,
+        content: (r.content as string) || "",
+        model: (r.model as string) || "",
+        createdAt: getValidDate(r.createdAt, restoreDate),
     })
 
     const mapItem = (i: Record<string, unknown>): InsertItem => {
@@ -134,9 +149,18 @@ async function handleImportAll(texts: RestoreDialogTexts): Promise<boolean> {
             const sqliteData = configs.sqlite as {
                 sources?: Record<string, unknown>[]
                 items?: Record<string, unknown>[]
+                aiRecords?: Record<string, unknown>[]
             }
             typedSources = (sqliteData.sources || []).map(mapSource)
             typedItems = (sqliteData.items || []).map(mapItem)
+            typedAIRecords = (sqliteData.aiRecords || [])
+                .map(mapAIRecord)
+                .filter(
+                    record =>
+                        Number.isSafeInteger(record.itemId) &&
+                        record.itemId >= 0 &&
+                        record.content
+                )
             storedRules = (configs.sourceRules as StoredRules) || {}
         } else if (configs.lovefield) {
             const lfData = configs.lovefield as {
@@ -154,6 +178,7 @@ async function handleImportAll(texts: RestoreDialogTexts): Promise<boolean> {
         }
 
         db.transaction(tx => {
+            tx.delete(aiRecordsTable).run()
             tx.delete(itemsTable).run()
             tx.delete(sourcesTable).run()
             for (let i = 0; i < typedSources.length; i += 50) {
@@ -164,6 +189,11 @@ async function handleImportAll(texts: RestoreDialogTexts): Promise<boolean> {
             for (let i = 0; i < typedItems.length; i += 50) {
                 tx.insert(itemsTable)
                     .values(typedItems.slice(i, i + 50))
+                    .run()
+            }
+            for (let i = 0; i < typedAIRecords.length; i += 50) {
+                tx.insert(aiRecordsTable)
+                    .values(typedAIRecords.slice(i, i + 50))
                     .run()
             }
         })

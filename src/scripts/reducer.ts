@@ -9,6 +9,7 @@ import { groupReducer } from "./models/group"
 import { pageReducer } from "./models/page"
 import { serviceReducer } from "./models/service"
 import { ruleReducer } from "./models/rule"
+import { aiReducer } from "./models/ai"
 import { AppDispatch } from "./utils"
 import {
     TypedUseSelectorHook,
@@ -26,6 +27,7 @@ export const rootReducer = combineReducers({
     page: pageReducer,
     service: serviceReducer,
     app: appReducer,
+    ai: aiReducer,
 })
 
 export const rootStore = createStore(

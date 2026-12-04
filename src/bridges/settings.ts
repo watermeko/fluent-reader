@@ -102,6 +102,13 @@ const settingsBridge = {
         return ipcRenderer.invoke("set-list-view-width", width)
     },
 
+    getAIPanelWidth: (): number => {
+        return ipcRenderer.sendSync("get-ai-panel-width")
+    },
+    setAIPanelWidth: (width: number): Promise<void> => {
+        return ipcRenderer.invoke("set-ai-panel-width", width)
+    },
+
     getFetchInterval: (): number => {
         return ipcRenderer.sendSync("get-fetch-interval")
     },

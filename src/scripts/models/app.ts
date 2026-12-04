@@ -91,6 +91,7 @@ export class AppState {
         changed: false,
         sids: new Array<number>(),
         saving: false,
+        tab: "sources",
     }
     logMenu = {
         display: false,
@@ -190,11 +191,13 @@ export interface MenuActionTypes {
 export const TOGGLE_SETTINGS = "TOGGLE_SETTINGS"
 export const SAVE_SETTINGS = "SAVE_SETTINGS"
 export const FREE_MEMORY = "FREE_MEMORY"
+export const SET_SETTINGS_TAB = "SET_SETTINGS_TAB"
 
 interface ToggleSettingsAction {
     type: typeof TOGGLE_SETTINGS
     open: boolean
     sids: number[]
+    tab: string
 }
 interface SaveSettingsAction {
     type: typeof SAVE_SETTINGS
@@ -203,10 +206,15 @@ interface FreeMemoryAction {
     type: typeof FREE_MEMORY
     iids: Set<number>
 }
+interface SetSettingsTabAction {
+    type: typeof SET_SETTINGS_TAB
+    tab: string
+}
 export type SettingsActionTypes =
     | ToggleSettingsAction
     | SaveSettingsAction
     | FreeMemoryAction
+    | SetSettingsTabAction
 
 export function closeContextMenu(): AppThunk {
     return (dispatch, getState) => {
@@ -279,10 +287,20 @@ export function toggleMenu(): AppThunk {
 export const toggleLogMenu = () => ({ type: TOGGLE_LOGS })
 export const saveSettings = () => ({ type: SAVE_SETTINGS })
 
-export const toggleSettings = (open = true, sids = new Array<number>()) => ({
+export const toggleSettings = (
+    open = true,
+    sids = new Array<number>(),
+    tab = "sources"
+) => ({
     type: TOGGLE_SETTINGS,
     open: open,
     sids: sids,
+    tab: tab,
+})
+
+export const setSettingsTab = (tab: string) => ({
+    type: SET_SETTINGS_TAB,
+    tab: tab,
 })
 
 export function exitSettings(): AppThunk<Promise<void>> {
@@ -686,6 +704,15 @@ export function appReducer(
                     changed: false,
                     sids: action.sids,
                     saving: false,
+                    tab: action.open ? action.tab : "sources",
+                },
+            }
+        case SET_SETTINGS_TAB:
+            return {
+                ...state,
+                settings: {
+                    ...state.settings,
+                    tab: action.tab,
                 },
             }
         case TOGGLE_LOGS:

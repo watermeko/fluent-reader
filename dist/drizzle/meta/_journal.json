@@ -15,6 +15,13 @@
       "when": 1793299496420,
       "tag": "0001_brief_spitfire",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796369113963,
+      "tag": "0002_rainy_chronomancer",
+      "breakpoints": true
     }
   ]
 }

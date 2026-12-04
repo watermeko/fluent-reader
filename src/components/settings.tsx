@@ -10,9 +10,10 @@ import GroupsTab from "./settings/groups"
 import AppTabContainer from "../containers/settings/app-container"
 import RulesTab from "./settings/rules"
 import ServiceTabContainer from "../containers/settings/service-container"
+import AITab from "./settings/ai"
 import { initTouchBarWithTexts } from "../scripts/utils"
 import { useAppSelector, useAppDispatch } from "../scripts/reducer"
-import { exitSettings } from "../scripts/models/app"
+import { exitSettings, setSettingsTab } from "../scripts/models/app"
 import { makeStyles, Spinner } from "@fluentui/react-components"
 import { FlatButton } from "./utils/FlatButton"
 import { FlatButtonGroup } from "./utils/FlatButtonGroup"
@@ -31,6 +32,7 @@ const Settings: React.FC = () => {
     const settingsClasses = useSettingsClasses()
 
     const display = useAppSelector(s => s.app.settings.display)
+    const tab = useAppSelector(s => s.app.settings.tab)
     const blocked = useAppSelector(
         s =>
             !s.app.sourceInit ||
@@ -86,33 +88,51 @@ const Settings: React.FC = () => {
                             />
                         </FocusTrapZone>
                     )}
-                    <Pivot className={settingsClasses.pivot}>
+                    <Pivot
+                        className={settingsClasses.pivot}
+                        selectedKey={tab}
+                        onLinkClick={item => {
+                            const key = item?.props?.itemKey
+                            if (key) dispatch(setSettingsTab(key))
+                        }}>
                         <PivotItem
+                            itemKey="sources"
                             headerText={intl.get("settings.sources")}
                             itemIcon="Source">
                             <SourcesTabContainer />
                         </PivotItem>
                         <PivotItem
+                            itemKey="groups"
                             headerText={intl.get("settings.grouping")}
                             itemIcon="GroupList">
                             <GroupsTab />
                         </PivotItem>
                         <PivotItem
+                            itemKey="rules"
                             headerText={intl.get("settings.rules")}
                             itemIcon="FilterSettings">
                             <RulesTab />
                         </PivotItem>
                         <PivotItem
+                            itemKey="service"
                             headerText={intl.get("settings.service")}
                             itemIcon="CloudImportExport">
                             <ServiceTabContainer />
                         </PivotItem>
                         <PivotItem
+                            itemKey="app"
                             headerText={intl.get("settings.app")}
                             itemIcon="Settings">
                             <AppTabContainer />
                         </PivotItem>
                         <PivotItem
+                            itemKey="ai"
+                            headerText={intl.get("settings.ai")}
+                            itemIcon="Robot">
+                            <AITab />
+                        </PivotItem>
+                        <PivotItem
+                            itemKey="about"
                             headerText={intl.get("settings.about")}
                             itemIcon="Info">
                             <AboutTab />

@@ -62,3 +62,24 @@ export const itemsTable = sqliteTable(
             .where(sql`${table.starred} = 1`),
     ]
 )
+
+export const aiRecordsTable = sqliteTable(
+    "ai_records",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        itemId: integer("item_id").notNull(),
+        kind: integer("kind").notNull(),
+        selection: text("selection"),
+        question: text("question"),
+        content: text("content").notNull(),
+        model: text("model").notNull(),
+        createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    },
+    table => [
+        index("ai_records_item").on(
+            table.itemId,
+            desc(table.createdAt),
+            desc(table.id)
+        ),
+    ]
+)

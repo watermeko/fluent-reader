@@ -13,6 +13,7 @@ import {
     getRuleTargetKey,
     ARTICLE_OVERLAY_MIN_WIDTH,
     LIST_VIEW_MIN_WIDTH,
+    AI_PANEL_MIN_WIDTH,
 } from "../schema-types"
 import { ipcMain, session, nativeTheme, app } from "electron"
 import { WindowManager } from "./window"
@@ -183,6 +184,7 @@ ipcMain.handle("set-font", (_, font: string) => {
 for (const [key, channel, minimum] of [
     ["articleOverlayWidth", "article-overlay-width", ARTICLE_OVERLAY_MIN_WIDTH],
     ["listViewWidth", "list-view-width", LIST_VIEW_MIN_WIDTH],
+    ["aiPanelWidth", "ai-panel-width", AI_PANEL_MIN_WIDTH],
 ] as const) {
     ipcMain.on(`get-${channel}`, event => {
         const width = store.get(key, minimum)

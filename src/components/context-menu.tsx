@@ -37,6 +37,7 @@ import {
     switchView,
     toggleFilter,
 } from "../scripts/models/page"
+import { openAIPanel, requestSelectionTranslation } from "../scripts/models/ai"
 
 export const shareSubmenu = (item: RSSItem): IContextualMenuItem[] => [
     { key: "qr", url: item.link, onRender: renderShareQR },
@@ -269,10 +270,12 @@ function ItemContextMenu() {
 }
 
 function TextContextMenu() {
+    const dispatch = useAppDispatch()
     const target = useAppSelector(state => state.app.contextMenu.target) as [
         string,
         string
     ]
+    const itemId = useAppSelector(state => state.page.itemId)
     const text = target[0]
     const url = target[1]
     const menuItems: IContextualMenuItem[] = text
@@ -286,6 +289,29 @@ function TextContextMenu() {
                   },
               },
               getSearchItem(text),
+              ...(itemId
+                  ? [
+                        {
+                            key: "askAI",
+                            text: intl.get("ai.ask"),
+                            iconProps: { iconName: "Robot" },
+                            onClick: () => {
+                                dispatch(openAIPanel(itemId, text))
+                            },
+                        },
+                        {
+                            key: "translateSelection",
+                            text: intl.get("ai.translateSelection"),
+                            iconProps: { iconName: "Translate" },
+                            onClick: () => {
+                                dispatch(openAIPanel(itemId))
+                                void dispatch(
+                                    requestSelectionTranslation(itemId, text)
+                                )
+                            },
+                        },
+                    ]
+                  : []),
           ]
         : []
     if (url) {
